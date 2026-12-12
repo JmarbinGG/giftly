@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { htmlToText, MAX_IMPORT, parseWishlist, type ParsedItem } from "@/lib/parseWishlist";
+import { CloseIcon } from "./Icons";
 import { Sheet } from "./Sheet";
 
 type Props = { open: boolean; onClose: () => void; onImport: (items: ParsedItem[]) => Promise<boolean> };
@@ -57,7 +58,7 @@ export function ImportSheet({ open, onClose, onImport }: Props) {
                       </p>
                     </div>
                     <button onClick={() => setRemoved((r) => new Set(r).add(i))} aria-label={`Remove ${p.title || "item"}`}
-                      className="grid size-11 shrink-0 place-items-center rounded-full text-mute hover:bg-sand">✕</button>
+                      className="grid size-11 shrink-0 place-items-center rounded-full text-mute hover:bg-sand"><CloseIcon /></button>
                   </motion.li>
                 ))}
               </AnimatePresence>

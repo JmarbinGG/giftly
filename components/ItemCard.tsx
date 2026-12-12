@@ -2,7 +2,7 @@
 import { motion } from "motion/react";
 import type { Claim, Item } from "@/lib/types";
 import { ClaimControl } from "./ClaimControl";
-import { PencilIcon } from "./Icons";
+import { ExternalIcon, PencilIcon } from "./Icons";
 
 type Props = {
   item: Item;
@@ -51,7 +51,7 @@ export function ItemCard({ item, isOwner, userId, claim, claimerName, onEdit, on
         {item.url && (
           <a href={item.url} target="_blank" rel="noopener noreferrer"
             className="mt-2 inline-flex min-h-11 items-center self-start text-sm font-semibold text-pine underline-offset-2 hover:underline">
-            View in store ↗
+            View in store<ExternalIcon className="ml-1" />
           </a>
         )}
         {!isOwner && (

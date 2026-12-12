@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { LogoMark } from "@/components/Icons";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { createClient } from "@/lib/supabase/client";
 
@@ -45,8 +46,9 @@ export function SignInForm({ next, linkError }: { next: string; linkError: boole
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-10">
       <ThemeToggle className="absolute right-5 top-5" />
       <div className="mb-8">
-        <motion.div className="mb-4 grid size-14 place-items-center rounded-2xl bg-pine text-3xl" aria-hidden
-          initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} whileHover={{ rotate: [0, -10, 10, 0] }} transition={{ type: "spring", stiffness: 260, damping: 14 }}>🎁</motion.div>
+        <motion.div className="mb-5" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+          <LogoMark className="size-12 text-pine" />
+        </motion.div>
         <h1 className="font-display text-4xl leading-tight">Giftly</h1>
         <p className="mt-2 text-mute">Make a list, share it, and let everyone else quietly sort out who buys what.</p>
       </div>
