@@ -34,3 +34,6 @@ Then repeat for real: sign in as the owner in the app, open devtools -> Network,
 - Hidden claims are enforced by RLS (`claims_read` excludes the list owner). The owner page also never queries claims.
 - `list_members` has no insert policy; only `join_list(token)` can add members. The list owner opening their own link is a no-op.
 - `/api/preview` needs sign-in and blocks private IPs (SSRF guard). Stores that block scrapers fall back to manual name/photo link.
+
+## Install as an app
+Giftly is an installable web app (PWA). On iPhone: Safari -> Share -> Add to Home Screen. On Android/Chrome: menu -> Install app. Desktop Chrome/Edge: install icon in the address bar.
