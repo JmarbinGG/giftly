@@ -1,0 +1,15 @@
+export type Item = {
+  id: string;
+  list_id: string;
+  title: string;
+  url: string | null;
+  image_url: string | null;
+  size: string | null;
+  price: string | null;
+  notes: string | null;
+  created_at: string;
+};
+
+export type Claim = { item_id: string; user_id: string; purchased: boolean };
+
+export type ListRow = { id: string; title: string; owner_id: string; items: { count: number }[] };
