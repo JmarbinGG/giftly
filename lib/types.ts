@@ -12,4 +12,6 @@ export type Item = {
 
 export type Claim = { item_id: string; user_id: string; purchased: boolean };
 
+export type ExtraGift = { id: string; user_id: string; title: string; purchased: boolean };
+
 export type ListRow = { id: string; title: string; owner_id: string; items: { count: number }[] };

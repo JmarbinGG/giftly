@@ -6,7 +6,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { ChevronIcon } from "@/components/Icons";
 import { NewListButton } from "./NewListButton";
 
-function Row({ list, sub }: { list: ListRow; sub?: string }) {
+function Row({ list, sub, nothingYet }: { list: ListRow; sub?: string; nothingYet?: boolean }) {
   const n = list.items?.[0]?.count ?? 0;
   return (
     <StaggerRow>
@@ -14,6 +14,11 @@ function Row({ list, sub }: { list: ListRow; sub?: string }) {
         <div className="min-w-0 flex-1">
           <p className="truncate text-[17px] font-semibold">{list.title}</p>
           <p className="text-sm text-mute">{sub ? `${sub} · ` : ""}{n} {n === 1 ? "item" : "items"}</p>
+          {nothingYet && (
+            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-sand px-2.5 py-1 text-xs font-semibold">
+              <span className="size-2 rounded-full bg-berry" aria-hidden />Nothing from you yet
+            </p>
+          )}
         </div>
         <ChevronIcon className="shrink-0 text-mute" />
       </Link>
@@ -36,6 +41,17 @@ export default async function Home() {
     ? await supabase.from("profiles").select("id,name").in("id", ownerIds)
     : { data: [] as { id: string; name: string }[] };
   const ownerName = new Map((owners ?? []).map((o) => [o.id, o.name]));
+
+  // Lists where I've already claimed something or added another gift.
+  const [myClaims, myExtras] = await Promise.all([
+    supabase.from("claims").select("items(list_id)").eq("user_id", user.id),
+    supabase.from("extra_gifts").select("list_id").eq("user_id", user.id),
+  ]);
+  const covered = new Set<string>([
+    ...((myClaims.data ?? []) as unknown as { items: { list_id: string } | null }[]).map((c) => c.items?.list_id ?? ""),
+    ...(myExtras.data ?? []).map((g) => g.list_id as string),
+  ]);
+  const nothingYet = (id: string) => !myClaims.error && !covered.has(id);
 
   return (
     <main className="mx-auto max-w-2xl px-5 pb-32 pt-8">
@@ -66,7 +82,7 @@ export default async function Home() {
       <section aria-labelledby="shared">
         <h2 id="shared" className="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Shared with me</h2>
         {shared.length ? (
-          <StaggerList className="space-y-2.5">{shared.map((l) => <Row key={l.id} list={l} sub={ownerName.get(l.owner_id)} />)}</StaggerList>
+          <StaggerList className="space-y-2.5">{shared.map((l) => <Row key={l.id} list={l} sub={ownerName.get(l.owner_id)} nothingYet={nothingYet(l.id)} />)}</StaggerList>
         ) : (
           <p className="rounded-2xl border border-dashed border-line p-6 text-center text-mute">
             When family sends you a link, their list shows up here.

@@ -4,6 +4,7 @@ Private wishlists for family. Next.js 16 + Tailwind 4 + Motion + Supabase. Free 
 
 ## Setup (Dec 12 checklist)
 1. Create a Supabase project. SQL Editor -> paste `supabase/schema.sql` -> Run.
+   - Set up before "Other gifts" existed? Run only `supabase/002_extra_gifts.sql`.
 2. Auth -> URL Configuration: Site URL = your Vercel URL (`http://localhost:3000` while developing). Add redirect URLs `http://localhost:3000/**` and `https://YOUR-APP.vercel.app/**`.
 3. Auth -> Email Templates -> **Magic Link**: add the code so sign-in still works when the link opens in the wrong browser:
    ```html

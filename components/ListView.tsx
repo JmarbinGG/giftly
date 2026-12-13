@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { createClient } from "@/lib/supabase/client";
-import type { Claim, Item } from "@/lib/types";
+import type { Claim, ExtraGift, Item } from "@/lib/types";
 import { ItemCard } from "./ItemCard";
+import { OtherGifts } from "./OtherGifts";
 import { ItemForm, type ItemDraft } from "./ItemForm";
 import { ImportSheet } from "./ImportSheet";
 import { Sheet } from "./Sheet";
@@ -22,11 +23,12 @@ type Props = {
   initialItems: Item[];
   initialClaims: Claim[];
   initialNames: Record<string, string>;
+  initialExtras: ExtraGift[] | null;
 };
 
 type SheetState = { kind: "add" } | { kind: "import" } | { kind: "edit"; item: Item } | { kind: "list" } | null;
 
-export function ListView({ list, isOwner, userId, initialItems, initialClaims, initialNames }: Props) {
+export function ListView({ list, isOwner, userId, initialItems, initialClaims, initialNames, initialExtras }: Props) {
   const router = useRouter();
   const supabase = createClient();
   const toast = useToast();
@@ -233,6 +235,10 @@ export function ListView({ list, isOwner, userId, initialItems, initialClaims, i
             ))}
           </AnimatePresence>
         </ul>
+      )}
+
+      {!isOwner && initialExtras && (
+        <OtherGifts listId={list.id} userId={userId} initialGifts={initialExtras} initialNames={initialNames} onError={toast.show} />
       )}
 
       {isOwner && (
