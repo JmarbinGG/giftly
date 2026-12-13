@@ -6,7 +6,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { ChevronIcon } from "@/components/Icons";
 import { NewListButton } from "./NewListButton";
 
-function Row({ list, sub, nothingYet }: { list: ListRow; sub?: string; nothingYet?: boolean }) {
+function Row({ list, sub, nothingYet, fresh = 0 }: { list: ListRow; sub?: string; nothingYet?: boolean; fresh?: number }) {
   const n = list.items?.[0]?.count ?? 0;
   return (
     <StaggerRow>
@@ -14,9 +14,14 @@ function Row({ list, sub, nothingYet }: { list: ListRow; sub?: string; nothingYe
         <div className="min-w-0 flex-1">
           <p className="truncate text-[17px] font-semibold">{list.title}</p>
           <p className="text-sm text-mute">{sub ? `${sub} · ` : ""}{n} {n === 1 ? "item" : "items"}</p>
-          {nothingYet && (
-            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-sand px-2.5 py-1 text-xs font-semibold">
-              <span className="size-2 rounded-full bg-berry" aria-hidden />Nothing from you yet
+          {(fresh > 0 || nothingYet) && (
+            <p className="mt-1.5 flex flex-wrap gap-1.5 text-xs font-semibold">
+              {fresh > 0 && <span className="rounded-full bg-pine px-2.5 py-1 text-on-pine">{fresh} new {fresh === 1 ? "item" : "items"}</span>}
+              {nothingYet && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-sand px-2.5 py-1">
+                  <span className="size-2 rounded-full bg-berry" aria-hidden />Nothing from you yet
+                </span>
+              )}
             </p>
           )}
         </div>
@@ -53,6 +58,18 @@ export default async function Home() {
   ]);
   const nothingYet = (id: string) => !myClaims.error && !covered.has(id);
 
+  // Items added to shared lists since I last opened them.
+  const [seen, recent] = await Promise.all([
+    supabase.from("list_members").select("list_id,seen_at").eq("user_id", user.id),
+    supabase.from("items").select("list_id,created_at").in("list_id", shared.map((l) => l.id)).order("created_at", { ascending: false }),
+  ]);
+  const seenAt = new Map((seen.data ?? []).map((m) => [m.list_id as string, Date.parse(m.seen_at)]));
+  const fresh = (id: string) => {
+    const since = seenAt.get(id);
+    if (since === undefined) return 0;
+    return (recent.data ?? []).filter((i) => i.list_id === id && Date.parse(i.created_at) > since).length;
+  };
+
   return (
     <main className="mx-auto max-w-2xl px-5 pb-32 pt-8">
       <header className="mb-8 flex items-start justify-between gap-4">
@@ -82,7 +99,7 @@ export default async function Home() {
       <section aria-labelledby="shared">
         <h2 id="shared" className="mb-3 text-sm font-semibold uppercase tracking-wide text-mute">Shared with me</h2>
         {shared.length ? (
-          <StaggerList className="space-y-2.5">{shared.map((l) => <Row key={l.id} list={l} sub={ownerName.get(l.owner_id)} nothingYet={nothingYet(l.id)} />)}</StaggerList>
+          <StaggerList className="space-y-2.5">{shared.map((l) => <Row key={l.id} list={l} sub={ownerName.get(l.owner_id)} nothingYet={nothingYet(l.id)} fresh={fresh(l.id)} />)}</StaggerList>
         ) : (
           <p className="rounded-2xl border border-dashed border-line p-6 text-center text-mute">
             When family sends you a link, their list shows up here.

@@ -63,6 +63,13 @@ export function ListView({ list, isOwner, userId, initialItems, initialClaims, i
     return () => { document.removeEventListener("visibilitychange", onVis); window.removeEventListener("focus", onVis); };
   }, [isOwner, refreshClaims]);
 
+  // Opening someone's list clears its "new items" badge on the home screen.
+  useEffect(() => {
+    if (isOwner) return;
+    supabase.rpc("mark_seen", { p_list: list.id }).then(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOwner, list.id]);
+
   // ── owner: items ──
   async function saveItem(draft: ItemDraft) {
     setBusy(true);
@@ -151,7 +158,7 @@ export function ListView({ list, isOwner, userId, initialItems, initialClaims, i
   async function share() {
     const url = `${location.origin}/join/${list.shareToken}`;
     if (navigator.share) {
-      try { await navigator.share({ title, text: `My wishlist: ${title}`, url }); return; } catch (e) {
+      try { await navigator.share({ title, text: isOwner ? `My wishlist: ${title}` : `${list.ownerName || "A"}${list.ownerName ? "’s" : ""} wishlist: ${title}`, url }); return; } catch (e) {
         if ((e as Error).name === "AbortError") return;
       }
     }
@@ -204,6 +211,10 @@ export function ListView({ list, isOwner, userId, initialItems, initialClaims, i
         </div>
         <div className="flex shrink-0 gap-2">
           <ThemeToggle />
+          {!isOwner && (
+            <button onClick={share} aria-label="Share this list"
+              className="grid size-11 place-items-center rounded-full bg-sand transition active:scale-95"><ShareIcon /></button>
+          )}
           {isOwner && (
             <button onClick={() => setSheet({ kind: "list" })} aria-label="Rename or delete list"
               className="grid size-11 place-items-center rounded-full bg-sand transition active:scale-95"><PencilIcon /></button>
