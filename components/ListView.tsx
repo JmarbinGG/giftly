@@ -184,7 +184,8 @@ export function ListView({ list, isOwner, userId, initialItems, initialClaims, i
     if (error) { toast.show("Couldn't update. Try again."); setClaims((c) => ({ ...c, [itemId]: prev })); }
   }
 
-  const open = items.length - Object.keys(claims).length;
+  // `claims` covers every list I've joined, so count only the items on this one.
+  const open = items.filter((i) => !claims[i.id]).length;
 
   return (
     <main className="mx-auto max-w-4xl px-5 pb-36 pt-6">
