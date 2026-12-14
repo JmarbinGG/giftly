@@ -7,6 +7,7 @@ Private wishlists for family. Next.js 16 + Tailwind 4 + Motion + Supabase. Free 
    - Set up before "Other gifts" existed? Run only `supabase/002_extra_gifts.sql`.
    - Set up before the "new items" badge? Run `supabase/003_new_items.sql`.
    - Set up before want levels? Run `supabase/004_want_level.sql`.
+   - Set up before "this or that" links? Run `supabase/005_alt_links.sql`.
 2. Auth -> URL Configuration: Site URL = your Vercel URL (`http://localhost:3000` while developing). Add redirect URLs `http://localhost:3000/**` and `https://YOUR-APP.vercel.app/**`.
 3. Auth -> Email Templates -> **Magic Link**: add the code so sign-in still works when the link opens in the wrong browser:
    ```html

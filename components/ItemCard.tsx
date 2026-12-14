@@ -5,6 +5,10 @@ import { WANT } from "@/lib/want";
 import { ClaimControl } from "./ClaimControl";
 import { ExternalIcon, PencilIcon } from "./Icons";
 
+const host = (u: string) => {
+  try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return "Link"; }
+};
+
 type Props = {
   item: Item;
   isOwner: boolean;
@@ -19,6 +23,7 @@ type Props = {
 
 export function ItemCard({ item, isOwner, userId, claim, claimerName, onEdit, onClaim, onUnclaim, onTogglePurchased }: Props) {
   const faded = !isOwner && claim && claim.user_id !== userId;
+  const alts = (item.alt_links ?? []).filter((a) => /^https?:\/\//i.test(a.url));
   return (
     <motion.li layout="position" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.92 }} whileHover={{ y: -4 }} transition={{ type: "spring", stiffness: 380, damping: 32 }}
@@ -55,11 +60,28 @@ export function ItemCard({ item, isOwner, userId, claim, claimerName, onEdit, on
           </p>
         )}
         {item.notes && <p className="mt-2 line-clamp-3 text-sm text-mute">{item.notes}</p>}
-        {item.url && (
-          <a href={item.url} target="_blank" rel="noopener noreferrer"
-            className="mt-2 inline-flex min-h-11 items-center self-start text-sm font-semibold text-pine underline-offset-2 hover:underline">
-            View in store<ExternalIcon className="ml-1" />
-          </a>
+        {alts.length === 0 ? (
+          item.url && (
+            <a href={item.url} target="_blank" rel="noopener noreferrer"
+              className="mt-2 inline-flex min-h-11 items-center self-start text-sm font-semibold text-pine underline-offset-2 hover:underline">
+              View in store<ExternalIcon className="ml-1" />
+            </a>
+          )
+        ) : (
+          <div className="mt-3">
+            <p className="text-xs font-bold uppercase tracking-wide text-mute">Any one of these</p>
+            <ul className="mt-1">
+              {[...(item.url ? [{ url: item.url, label: null }] : []), ...alts].map((l, i) => (
+                <li key={i}>
+                  <a href={l.url} target="_blank" rel="noopener noreferrer"
+                    className="inline-flex min-h-10 items-center text-sm font-semibold text-pine underline-offset-2 hover:underline">
+                    {i > 0 && <span className="mr-1.5 font-normal text-mute">or</span>}
+                    {l.label || host(l.url)}<ExternalIcon className="ml-1" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
         {!isOwner && (
           <div className="mt-auto">

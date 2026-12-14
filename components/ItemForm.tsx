@@ -1,9 +1,9 @@
 "use client";
 import { useRef, useState } from "react";
-import type { Item } from "@/lib/types";
+import type { AltLink, Item } from "@/lib/types";
 import { WANT, WANT_LEVELS, type WantLevel } from "@/lib/want";
 
-export type ItemDraft = Pick<Item, "title" | "url" | "image_url" | "size" | "price" | "notes" | "want">;
+export type ItemDraft = Pick<Item, "title" | "url" | "image_url" | "size" | "price" | "notes" | "want" | "alt_links">;
 
 const norm = (s: string) => s.trim() || null;
 const withProtocol = (s: string) => (/^https?:\/\//i.test(s.trim()) ? s.trim() : `https://${s.trim()}`);
@@ -17,6 +17,9 @@ export function ItemForm({
   const [size, setSize] = useState(initial?.size ?? "");
   const [price, setPrice] = useState(initial?.price ?? "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
+  const [alts, setAlts] = useState<{ url: string; label: string }[]>(
+    (initial?.alt_links ?? []).map((a) => ({ url: a.url, label: a.label ?? "" })),
+  );
   const [want, setWant] = useState<WantLevel | null>(initial?.want ?? null);
   const [looking, setLooking] = useState(false);
   const [lookedUp, setLookedUp] = useState<"none" | "ok" | "miss">("none");
@@ -55,6 +58,7 @@ export function ItemForm({
         onSubmit({
           title: title.trim(), url: url.trim() ? withProtocol(url) : null, image_url: norm(image),
           size: norm(size), price: norm(price), notes: norm(notes), want,
+          alt_links: alts.filter((a) => a.url.trim()).map((a): AltLink => ({ url: withProtocol(a.url), label: norm(a.label) })),
         });
       }}
       className="space-y-4"
@@ -69,6 +73,26 @@ export function ItemForm({
           {lookedUp === "ok" && `Found: ${found.join(", ")}.${found.includes("price") ? "" : " No price on that page, so add it yourself."}`}
           {lookedUp === "miss" && "Couldn’t read that store. Add the name (and a photo link) yourself."}
         </p>
+      </div>
+
+      <div className="space-y-2">
+        {alts.map((a, i) => (
+          <div key={i} className="rounded-2xl border border-line p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wide text-mute">Or this one</span>
+              <button type="button" onClick={() => setAlts((xs) => xs.filter((_, j) => j !== i))}
+                className="min-h-9 px-2 text-sm font-semibold text-berry">Remove</button>
+            </div>
+            <input type="url" inputMode="url" aria-label={`Other option ${i + 1} link`} placeholder="https://otherstore.com/thing" className="field"
+              value={a.url} onChange={(e) => setAlts((xs) => xs.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)))} />
+            <input maxLength={40} aria-label={`Other option ${i + 1} label`} placeholder="Label, e.g. Blue one (optional)" className="field mt-2"
+              value={a.label} onChange={(e) => setAlts((xs) => xs.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} />
+          </div>
+        ))}
+        {alts.length < 5 && (
+          <button type="button" onClick={() => setAlts((xs) => [...xs, { url: "", label: "" }])}
+            className="min-h-11 text-sm font-semibold text-pine">+ Add another option (this or that)</button>
+        )}
       </div>
 
       {image && (

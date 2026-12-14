@@ -32,6 +32,7 @@ create table public.items (
   price text,
   notes text,
   want smallint check (want between 1 and 3),
+  alt_links jsonb not null default '[]'::jsonb check (jsonb_typeof(alt_links) = 'array' and jsonb_array_length(alt_links) <= 5),
   created_at timestamptz not null default now()
 );
 

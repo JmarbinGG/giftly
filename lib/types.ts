@@ -1,3 +1,5 @@
+export type AltLink = { url: string; label: string | null };
+
 export type Item = {
   id: string;
   list_id: string;
@@ -8,6 +10,7 @@ export type Item = {
   price: string | null;
   notes: string | null;
   want: 1 | 2 | 3 | null;
+  alt_links: AltLink[];
   created_at: string;
 };
 
