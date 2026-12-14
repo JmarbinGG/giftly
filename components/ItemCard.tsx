@@ -1,6 +1,7 @@
 "use client";
 import { motion } from "motion/react";
 import type { Claim, Item } from "@/lib/types";
+import { WANT } from "@/lib/want";
 import { ClaimControl } from "./ClaimControl";
 import { ExternalIcon, PencilIcon } from "./Icons";
 
@@ -22,6 +23,7 @@ export function ItemCard({ item, isOwner, userId, claim, claimerName, onEdit, on
     <motion.li layout="position" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.92 }} whileHover={{ y: -4 }} transition={{ type: "spring", stiffness: 380, damping: 32 }}
       className="flex flex-col overflow-hidden rounded-3xl border border-line bg-card shadow-sm">
+      {item.want && <div className={`h-1.5 ${WANT[item.want].bar}`} aria-hidden />}
       <div className="group relative aspect-[4/3] overflow-hidden bg-sand">
         {item.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -41,8 +43,13 @@ export function ItemCard({ item, isOwner, userId, claim, claimerName, onEdit, on
       </div>
       <div className="flex flex-1 flex-col p-4">
         <h3 className="text-[17px] font-semibold leading-snug">{item.title}</h3>
-        {(item.size || item.price) && (
+        {(item.size || item.price || item.want) && (
           <p className="mt-1.5 flex flex-wrap gap-1.5 text-xs font-semibold">
+            {item.want && (
+              <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 ${WANT[item.want].chip}`}>
+                <span className={`size-2 rounded-full ${WANT[item.want].dot}`} aria-hidden />{WANT[item.want].label}
+              </span>
+            )}
             {item.size && <span className="rounded-full bg-sand px-2.5 py-1">Size {item.size}</span>}
             {item.price && <span className="rounded-full bg-sand px-2.5 py-1">{item.price}</span>}
           </p>

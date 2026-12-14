@@ -7,6 +7,7 @@ export type Item = {
   size: string | null;
   price: string | null;
   notes: string | null;
+  want: 1 | 2 | 3 | null;
   created_at: string;
 };
 

@@ -1,8 +1,9 @@
 "use client";
 import { useRef, useState } from "react";
 import type { Item } from "@/lib/types";
+import { WANT, WANT_LEVELS, type WantLevel } from "@/lib/want";
 
-export type ItemDraft = Pick<Item, "title" | "url" | "image_url" | "size" | "price" | "notes">;
+export type ItemDraft = Pick<Item, "title" | "url" | "image_url" | "size" | "price" | "notes" | "want">;
 
 const norm = (s: string) => s.trim() || null;
 const withProtocol = (s: string) => (/^https?:\/\//i.test(s.trim()) ? s.trim() : `https://${s.trim()}`);
@@ -16,6 +17,7 @@ export function ItemForm({
   const [size, setSize] = useState(initial?.size ?? "");
   const [price, setPrice] = useState(initial?.price ?? "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
+  const [want, setWant] = useState<WantLevel | null>(initial?.want ?? null);
   const [looking, setLooking] = useState(false);
   const [lookedUp, setLookedUp] = useState<"none" | "ok" | "miss">("none");
   const [found, setFound] = useState<string[]>([]);
@@ -52,7 +54,7 @@ export function ItemForm({
         e.preventDefault();
         onSubmit({
           title: title.trim(), url: url.trim() ? withProtocol(url) : null, image_url: norm(image),
-          size: norm(size), price: norm(price), notes: norm(notes),
+          size: norm(size), price: norm(price), notes: norm(notes), want,
         });
       }}
       className="space-y-4"
@@ -91,6 +93,21 @@ export function ItemForm({
           <input id="it-price" maxLength={40} placeholder="$45" className="field" value={price} onChange={(e) => setPrice(e.target.value)} />
         </div>
       </div>
+      <fieldset>
+        <legend className="label">How much do you want it?</legend>
+        <div className="grid grid-cols-3 gap-2">
+          {WANT_LEVELS.map((lvl) => (
+            <button key={lvl} type="button" aria-pressed={want === lvl}
+              onClick={() => setWant((cur) => (cur === lvl ? null : lvl))}
+              className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 text-sm font-semibold transition active:scale-[0.97] ${
+                want === lvl ? WANT[lvl].on : "border-line text-mute"}`}>
+              <span className={`size-2.5 shrink-0 rounded-full ${WANT[lvl].dot}`} aria-hidden />
+              {WANT[lvl].label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-1.5 text-sm text-mute">Optional. Tap again to clear.</p>
+      </fieldset>
       <div>
         <label htmlFor="it-notes" className="label">Notes</label>
         <textarea id="it-notes" rows={3} maxLength={500} placeholder="Navy or grey, not black" className="field py-2.5" value={notes} onChange={(e) => setNotes(e.target.value)} />

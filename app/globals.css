@@ -11,6 +11,9 @@
   --color-pine-dark: var(--pine-dark);
   --color-on-pine: var(--on-pine);
   --color-berry: var(--berry);
+  --color-want1: var(--want1);
+  --color-want2: var(--want2);
+  --color-want3: var(--want3);
   --font-display: ui-serif, "Iowan Old Style", Georgia, "Times New Roman", serif;
 }
 
@@ -18,17 +21,20 @@
   color-scheme: light;
   --paper: #fbf7f0; --card: #ffffff; --sand: #f1e9db; --line: #e6dccb; --ink: #1f2a24; --mute: #67716a;
   --pine: #1f4d3a; --pine-dark: #163a2b; --on-pine: #ffffff; --berry: #b4343f;
+  --want1: #3f7fae; --want2: #c27a12; --want3: #c8364a;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --paper: #111613; --card: #1a221d; --sand: #212b25; --line: #2f3b34; --ink: #eef2ee; --mute: #9aa8a0;
   --pine: #62b890; --pine-dark: #7ccaa5; --on-pine: #0c1a13; --berry: #f08a93;
+  --want1: #7fb6e0; --want2: #f0b04a; --want3: #f2798a;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --paper: #111613; --card: #1a221d; --sand: #212b25; --line: #2f3b34; --ink: #eef2ee; --mute: #9aa8a0;
     --pine: #62b890; --pine-dark: #7ccaa5; --on-pine: #0c1a13; --berry: #f08a93;
+    --want1: #7fb6e0; --want2: #f0b04a; --want3: #f2798a;
   }
 }
 

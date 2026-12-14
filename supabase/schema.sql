@@ -31,6 +31,7 @@ create table public.items (
   size text,
   price text,
   notes text,
+  want smallint check (want between 1 and 3),
   created_at timestamptz not null default now()
 );
 
