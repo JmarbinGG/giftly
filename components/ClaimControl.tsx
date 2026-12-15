@@ -6,6 +6,7 @@ import { CheckIcon } from "./Icons";
 
 type Props = {
   claim: Claim | undefined;
+  claiming: boolean;
   userId: string;
   claimerName: string;
   onClaim: () => void;
@@ -35,11 +36,18 @@ function Burst() {
 }
 
 /** One button that morphs: "I'll get this" -> "Claimed by you" tag. */
-export function ClaimControl({ claim, userId, claimerName, onClaim, onUnclaim, onTogglePurchased }: Props) {
+export function ClaimControl({ claim, claiming, userId, claimerName, onClaim, onUnclaim, onTogglePurchased }: Props) {
   const mine = claim?.user_id === userId;
   const reduce = useReducedMotion();
   const wasMine = useRef(mine);
   const [burst, setBurst] = useState(0);
+  // Two-step unclaim: first tap arms it, second tap within 4s does it.
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const t = setTimeout(() => setArmed(false), 4000);
+    return () => clearTimeout(t);
+  }, [armed]);
   useEffect(() => {
     if (mine && !wasMine.current && !reduce) setBurst((n) => n + 1);
     wasMine.current = mine;
@@ -49,7 +57,9 @@ export function ClaimControl({ claim, userId, claimerName, onClaim, onUnclaim, o
       {burst > 0 && <Burst key={burst} />}
       <AnimatePresence mode="popLayout" initial={false}>
         {!claim ? (
-          <motion.button key="claim" {...pop} onClick={onClaim} whileTap={{ scale: 0.95 }} className="btn-primary w-full">I’ll get this</motion.button>
+          <motion.button key="claim" {...pop} onClick={onClaim} disabled={claiming} whileTap={{ scale: 0.95 }} className="btn-primary w-full">
+            {claiming ? "Claiming…" : "I’ll get this"}
+          </motion.button>
         ) : mine ? (
           <motion.div key="mine" {...pop} className="space-y-2">
             <div className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-pine/10 px-4 font-semibold text-pine">
@@ -60,7 +70,14 @@ export function ClaimControl({ claim, userId, claimerName, onClaim, onUnclaim, o
                 <input type="checkbox" checked={claim.purchased} onChange={onTogglePurchased} className="size-5 accent-pine" />
                 Purchased
               </label>
-              <button onClick={onUnclaim} className="btn-danger min-h-11 px-3 text-sm">Unclaim</button>
+              {armed ? (
+                <span className="flex gap-1">
+                  <button onClick={() => setArmed(false)} className="btn-soft min-h-11 px-3 text-sm">Keep</button>
+                  <button onClick={() => { setArmed(false); onUnclaim(); }} className="btn-danger min-h-11 px-3 text-sm">Yes, unclaim</button>
+                </span>
+              ) : (
+                <button onClick={() => setArmed(true)} className="btn-danger min-h-11 px-3 text-sm">Unclaim</button>
+              )}
             </div>
           </motion.div>
         ) : (

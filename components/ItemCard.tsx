@@ -14,6 +14,7 @@ type Props = {
   isOwner: boolean;
   userId: string;
   claim?: Claim;
+  claiming: boolean;
   claimerName: string;
   onEdit: () => void;
   onClaim: () => void;
@@ -21,7 +22,7 @@ type Props = {
   onTogglePurchased: () => void;
 };
 
-export function ItemCard({ item, isOwner, userId, claim, claimerName, onEdit, onClaim, onUnclaim, onTogglePurchased }: Props) {
+export function ItemCard({ item, isOwner, userId, claim, claiming, claimerName, onEdit, onClaim, onUnclaim, onTogglePurchased }: Props) {
   const faded = !isOwner && claim && claim.user_id !== userId;
   const alts = (item.alt_links ?? []).filter((a) => /^https?:\/\//i.test(a.url));
   return (
@@ -85,7 +86,7 @@ export function ItemCard({ item, isOwner, userId, claim, claimerName, onEdit, on
         )}
         {!isOwner && (
           <div className="mt-auto">
-            <ClaimControl claim={claim} userId={userId} claimerName={claimerName}
+            <ClaimControl claim={claim} claiming={claiming} userId={userId} claimerName={claimerName}
               onClaim={onClaim} onUnclaim={onUnclaim} onTogglePurchased={onTogglePurchased} />
           </div>
         )}

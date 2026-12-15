@@ -39,6 +39,7 @@ export function ListView({ list, isOwner, userId, initialItems, initialClaims, i
   const [sheet, setSheet] = useState<SheetState>(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [claiming, setClaiming] = useState<string | null>(null);
   const closeSheet = useCallback(() => { setSheet(null); setConfirmDelete(false); }, []);
 
   // Givers: pull fresh claims whenever the tab regains focus, so two people don't collide.
@@ -60,7 +61,12 @@ export function ListView({ list, isOwner, userId, initialItems, initialClaims, i
     const onVis = () => document.visibilityState === "visible" && refreshClaims();
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("focus", onVis);
-    return () => { document.removeEventListener("visibilitychange", onVis); window.removeEventListener("focus", onVis); };
+    // Also poll while the page is open and visible, so a claim someone else makes shows up within ~15s.
+    // (Polling, not Supabase Realtime: Realtime DELETE events skip RLS and would hint to the list owner that something was unclaimed.)
+    const timer = setInterval(() => { if (document.visibilityState === "visible") refreshClaims(); }, 15000);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis); window.removeEventListener("focus", onVis); clearInterval(timer);
+    };
   }, [isOwner, refreshClaims]);
 
   // Opening someone's list clears its "new items" badge on the home screen.
@@ -167,14 +173,27 @@ export function ListView({ list, isOwner, userId, initialItems, initialClaims, i
   }
 
   // ── giver: claims ──
+  // Not optimistic: only show "Claimed by you" (and the confetti) once the server has said yes.
+  // Showing it early made a rejected claim look like it worked.
   async function claim(itemId: string) {
-    const optimistic: Claim = { item_id: itemId, user_id: userId, purchased: false };
-    setClaims((c) => ({ ...c, [itemId]: optimistic }));
-    const { error } = await supabase.from("claims").insert({ item_id: itemId });
-    if (error) {
-      toast.show(error.code === "23505" ? "Someone just claimed that one." : "Couldn't claim. Try again.");
-      await refreshClaims();
-      if (error.code !== "23505") setClaims((c) => { const n = { ...c }; delete n[itemId]; return n; });
+    if (claiming) return;
+    setClaiming(itemId);
+    const { data, error } = await supabase.from("claims").insert({ item_id: itemId }).select("item_id,user_id,purchased").single();
+    setClaiming(null);
+    if (!error && data) { setClaims((c) => ({ ...c, [itemId]: data as Claim })); return; }
+    if (error?.code === "23505") {
+      // Someone beat us to it. Show who, straight away.
+      const { data: winner } = await supabase.from("claims").select("item_id,user_id,purchased").eq("item_id", itemId).maybeSingle();
+      let who = "Someone";
+      if (winner) {
+        setClaims((c) => ({ ...c, [itemId]: winner as Claim }));
+        const { data: prof } = await supabase.from("profiles").select("id,name").eq("id", winner.user_id).maybeSingle();
+        if (prof?.name) { who = prof.name; setNames((n) => ({ ...n, [prof.id]: prof.name })); }
+      }
+      toast.show(`${who} already claimed this one.`);
+      refreshClaims();
+    } else {
+      toast.show("Couldn't claim. Try again.");
     }
   }
 
@@ -239,7 +258,7 @@ export function ListView({ list, isOwner, userId, initialItems, initialClaims, i
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <AnimatePresence mode="popLayout" initial={false}>
             {items.map((item) => (
-              <ItemCard key={item.id} item={item} isOwner={isOwner} userId={userId} claim={claims[item.id]}
+              <ItemCard key={item.id} item={item} isOwner={isOwner} userId={userId} claim={claims[item.id]} claiming={claiming === item.id}
                 claimerName={claims[item.id] ? names[claims[item.id].user_id] ?? "" : ""}
                 onEdit={() => setSheet({ kind: "edit", item })}
                 onClaim={() => claim(item.id)} onUnclaim={() => unclaim(item.id)} onTogglePurchased={() => togglePurchased(item.id)} />
